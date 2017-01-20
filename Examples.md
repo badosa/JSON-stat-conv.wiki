@@ -4,9 +4,9 @@ Let's assume that you have to build a spreadsheet table of unemployment rate by 
 
 ![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/spreadsheet.png)
 
-**Steps**
+# Steps
 
-# 1. Retrieve the unemployment rate by country in recent years from Eurostat.
+## 1. Retrieve the unemployment rate by country in recent years from Eurostat.
 
 You'll need to find the Eurostat dataset id. Go to
 
@@ -34,7 +34,7 @@ curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision
 
 JSON-stat keeps data and metadata completely apart because it is designed to be an efficient transport format. That probably makes it human-unfriendly. Fortunately, you can use jsonstat-conv to convert JSON-stat to other formats.
 
-# 2. Convert JSON-stat to a more popular JSON data structure
+## 2. Convert JSON-stat to a more popular JSON data structure
 
 If you don't have jsonstat-conv installed in your system or have a version that is lower than 0.5.3, please (re)install it:
 
@@ -72,4 +72,4 @@ jsonstat2csv unr.jsonstat unr-status.csv --status --vlabel rate --slabel symbol
 
 So instead of converting Eurostat's JSON-stat directly to CSV using **jsonstat2csv** we are going to translate it to an _arrobj_ using **jsonstat2arrobj** and then convert it to CSV using open source tools.
 
-(To be continued)
+_(To be continued)_
