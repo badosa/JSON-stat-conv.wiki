@@ -20,7 +20,7 @@ Tables on EU policy
     > Unemployment rate (tesem120)
 ```
 
-Connect to the JSON-stat Eurostat API, and retrieve
+Connect to the JSON-stat Eurostat API to retrieve dataset **tesem120**:
 
 http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1
 
@@ -28,7 +28,7 @@ You can view the contents of the dataset at
 
 http://json-stat.com/explorer/#/http%3A%2F%2Fec.europa.eu%2Feurostat%2Fwdds%2Frest%2Fdata%2Fv2.1%2Fjson%2Fen%2Ftesem120%3Fprecision%3D1
 
-To download the dataset from the comand line using Eurostat's API run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
+To download the dataset from the command line using Eurostat's API run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
 
 ```
 curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 -o unr.jsonstat
@@ -70,7 +70,7 @@ jsonstat2csv unr.jsonstat unr-semi.csv --column ";"
 jsonstat2csv unr.jsonstat unr-status.csv --status --vlabel rate --slabel symbol
 ```
 
-**jsonstat2csv**, though, does not include options to change the structure of the data. These features are available only in **jsonstat2arrobj** which is the main way to export JSON-stat to other formats. In particular, *jsonstat2arrobj* converts JSON-stat into an array of objects (_arrobj_, from now on), which is probably the most popular structure used to exchange data in JSON. As a consequence, there are many tools out there to transform _arrobjs_ into other JSON flavors or even to convert them to CSVs.
+**jsonstat2csv**, though, does not include options to change the structure of the data. These features are available only in **jsonstat2arrobj** which is the main way to export JSON-stat to other formats. In particular, *jsonstat2arrobj* converts JSON-stat into an array of objects (_arrobj_, from now on), which is probably the most popular structure used to exchange data in JSON. As a consequence, there are many tools to transform _arrobjs_ into other JSON flavors or even to convert them to CSVs.
 
 So instead of converting Eurostat's JSON-stat directly to CSV using **jsonstat2csv** we are going to translate it to an _arrobj_ using **jsonstat2arrobj** and then convert it to CSV using open source tools.
 
@@ -82,7 +82,7 @@ jsonstat2arrobj unr.jsonstat unr.json
 
 ### 3. Customize the array of objects
 
-As you probably noticed, the _unr.json_ does not have the structure we need in our spreadsheet (country in columns and year in rows). By default, **jsonstat2arrobj** stores the value for each combination in a property called _value_:
+As you probably noticed, the _unr.json_ does not have the structure we need in our spreadsheet (country in columns and year in rows). By default, **jsonstat2arrobj** stores the value for each combination of categories in a property called _value_:
 
 ```
 [
@@ -123,7 +123,7 @@ That is, we need to transpose the values by _geo_:
 jsonstat2arrobj unr.jsonstat unr-transp.json --by geo
 ```
 
-The resulting JSON contains several single-category dimensions: _sex_ and _age_ are always "Total" and "unit" is always "Percentage of active population". We can remove them:
+Dataset **tesem120** contains several single-category dimensions: _sex_ and _age_ are always "Total" and _unit_ is always "Percentage of active population". We can remove them from the transposed JSON:
 
 ```
 jsonstat2arrobj unr.jsonstat unr-drop.json --by geo --drop sex,age,unit
@@ -137,19 +137,19 @@ For this task, there are many tools out there. We will be using [d3-dsv](http://
 npm install -g d3-dsv
 ```
 
-To convert our last JSON into CSV:
+To convert our last JSON to CSV:
 
 ```
 json2csv < unr-drop.json > unr.csv
 ```
 
-The resulting CSV has comma as the field delimiter and dot as the decimal mark. If what we want is a CSV with comma as the decimal mark, we need to use the **jsonstat2arrobj** _--comma_ option:
+The resulting CSV has comma as the field delimiter and dot as the decimal mark. If what we want is a CSV with comma as the decimal mark, we need first to use the **jsonstat2arrobj** _--comma_ (decimal mark) option:
 
 ```
 jsonstat2arrobj unr.jsonstat unr-comma.json --by geo --drop sex,age,unit --comma
 ```
 
-And then use a different field delimiter (for example, a semicolon) with **json2csv**:
+And then specify in **json2csv** a different field delimiter (for example, a semicolon):
 
 ```
 json2csv < unr-comma.json > unr-comma.csv -w ";"
@@ -167,13 +167,33 @@ jsonstat2arrobj unr.jsonstat unr-drop.json --by geo --drop sex,age,unit
 json2csv < unr-drop.json > unr.csv
 ```
 
-This is not necessary, though: all the process can be done in just one line, piping the output of a program to another program:
+This is not necessary, though: all the process can be done in a single line, piping the output of a program to another program. For that, we need to enable **jsonstat2arrobj** stream interface (--stream) which will allow us to use pipes (|) and redirects (<, >).
+
+In the stream interface, this command
+
+```
+jsonstat2arrobj unr.jsonstat unr.json
+```
+
+must be rewritten as
+
+```
+jsonstat2arrobj < unr.jsonstat > unr.json --stream
+```
+
+So to get a comma-separated CSV with dot as the decimal mark in a single line:
+
+```
+curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstat2arrobj --by geo --drop sex,age,unit --stream | json2csv > unr.csv
+```
+
+Or a little shorter:
 
 ```
 curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstat2arrobj -b geo -d sex,age,unit -t | json2csv > unr.csv
 ```
 
-Or with comma as the dot decimal and semicolon as the field delimiter:
+And to get a semicolon-separated CSV with comma as the decimal mark:
 
 ```
 curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstat2arrobj -b geo -d sex,age,unit -k -t | json2csv > unr-comma.csv -w ";"
