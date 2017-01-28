@@ -38,7 +38,7 @@ JSON-stat keeps data and metadata completely apart because it is designed to be 
 
 ### 2. Convert JSON-stat to a more popular JSON data structure
 
-If you don't have jsonstat-conv installed in your system or have a version that is lower than 0.5.3, please (re)install it:
+If you don't have jsonstat-conv installed in your system or have a version that is lower than 0.5.4, please (re)install it:
 
 ```
 npm install -g jsonstat-conv
