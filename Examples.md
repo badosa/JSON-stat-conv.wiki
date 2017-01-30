@@ -1,5 +1,8 @@
 > [Wiki](Home) ▸ **Examples**
 
+* [A Eurostat Example](#a-eurostat-example)
+* [A UNECE Example](#a-unece-example)
+
 # A Eurostat Example
 
 Let's assume that we must build a spreadsheet table of unemployment rate by country (columns) and year (rows).
@@ -205,7 +208,7 @@ curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision
 
 Let's assume that we must build a spreadsheet table of unemployment rate by country (columns) and year (rows), but this time based on UNECE's data.
 
-The requirements are the same as in Eurostat's example, so please read it first if you haven't.
+The requirements are the same as in [Eurostat's example](#a-eurostat-example), so please read it first if you haven't.
 
 ## Steps
 
@@ -360,7 +363,7 @@ jsonstat2arrobj unece.jsonstat unece-comma.json --by Country --bylabel --drop In
 
 ### 3. Convert JSON to CSV
 
-Nothing new here: read Eurostat's example if you haven't.
+Nothing new here: read [Eurostat's example](#a-eurostat-example) if you haven't.
 
 ```
 json2csv < unece.json > unece.csv
