@@ -285,7 +285,7 @@ The **URL** determines the table we are retrieving the information from. The **J
 }
 ```
 
-This query can be simplified a little. The UNECE Statistical Database uses the [PC-Axis API](http://www.scb.se/Grupp/OmSCB/API/API-description.pdf). In the example, countries are selected one by one using UNECE's country code (*008*, *051*, *040*, *031*...), but the API supports a general syntax to select of all the categories of a dimension (_"filter": "all", "values": ["*"]_):
+This query can be simplified a little. The UNECE Statistical Database uses the [PC-Axis API](http://www.scb.se/Grupp/OmSCB/API/API-description.pdf). In the example, countries are selected one by one using UNECE's country code (*008*, *051*, *040*, *031*, ...), but the API supports a general syntax to select of all the categories of a dimension (_"filter": "all", "values": ["*"]_):
 
 **JSON query** (shorter version)
 ```json
