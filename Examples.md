@@ -7,7 +7,7 @@
 
 Let's assume that we must build a spreadsheet table of unemployment rate by country (columns) and year (rows).
 
-![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/spreadsheet.png)
+![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/eurostat.png)
 
 ## Steps
 
@@ -58,10 +58,10 @@ jsonstat2csv --version
 jsonstat-conv includes a command to translate JSON-stat directly into CSV (**jsonstat2csv**). For example,
 
 ```
-jsonstat2csv eurostat.jsonstat eurostat-comma.csv
+jsonstat2csv eurostat.jsonstat eurostat.csv
 ```
 
-will produce a comma-delimited CSV using dot as the decimal mark (_eurostat-comma.csv_).
+will produce a comma-delimited CSV using dot as the decimal mark (_eurostat.csv_).
 
 If you need a semicolon-delimited CSV with comma as the decimal mark, use instead:
 
@@ -172,7 +172,7 @@ jsonstat2arrobj eurostat.jsonstat eurostat-drop.json --by geo --drop sex,age,uni
 json2csv < eurostat-drop.json > eurostat.csv
 ```
 
-This is not necessary, though: all the process can be done in a single line, piping the output of a program to another program. For that, we need to enable **jsonstat2arrobj** stream interface (--stream) which will allow us to use pipes (|) and redirects (<, >).
+This is not necessary, though: all the process can be done in a single line, piping the output of a program to another program. For that, we need to enable **jsonstat2arrobj** stream interface (_--stream_) which will allow us to use pipes (|) and redirects (<, >).
 
 In the stream interface, this command
 
@@ -207,6 +207,8 @@ curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision
 # A UNECE Example
 
 Let's assume that we must build a spreadsheet table of unemployment rate by country (columns) and year (rows), but this time based on UNECE's data.
+
+![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/unece.png)
 
 The requirements are the same as in [Eurostat's example](#a-eurostat-example), so please read it first if you haven't.
 
@@ -341,7 +343,7 @@ curl -X POST -d "{ \"query\": [ { \"code\": \"Indicator\", \"selection\": { \"fi
 
 ### 2. Convert JSON-stat to a more popular JSON data structure
 
-This part is similar to the Eurostat one: we need to transpose by Country and drop Indicator (it's always *Unemployment rate*):
+This part is similar to the Eurostat one: we need to transpose by Country and drop Indicator (it's always *Unemployment rate* because that's the only category we selected in the JSON query):
 
 ```
 jsonstat2arrobj unece.jsonstat unece-transp.json --by Country --drop Indicator
@@ -349,7 +351,7 @@ jsonstat2arrobj unece.jsonstat unece-transp.json --by Country --drop Indicator
 
 Unfortunately, UNECE does not use [2-letter country codes](http://www.iso.org/iso/home/standards/country_codes/country_names_and_code_elements_txt-temp.htm). What country is *008*? The result is not as user-friendly as Eurostat's.
 
-Fortunately, we can use the label instead of the ID as the identifier of each category of the transposed dimension with the **--bylabel** (-l) option, added in jsonstat-conv version 0.5.4:
+Fortunately, we can use the label instead of the ID as the identifier of each category of the transposed dimension with the _--bylabel_ (_-l_) option (added in jsonstat-conv version 0.5.4):
 
 ```
 jsonstat2arrobj unece.jsonstat unece.json --by Country --bylabel --drop Indicator
