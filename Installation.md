@@ -8,7 +8,7 @@ Then install **jsonstat-conv**:
 npm install -g jsonstat-conv
 ```
 
-To check your version of jsonstat-conv:
+To check your version of the JSON-stat Command Line Conversion Tools:
 
 ```
 jsonstat2csv --version
