@@ -43,7 +43,7 @@ JSON-stat keeps data and metadata completely apart because it is designed to be 
 
 ### 2. Convert JSON-stat to a more popular JSON data structure
 
-If you don't have jsonstat-conv installed in your system or have a version that is lower than 0.5.4, please (re)install it:
+If you don't have jsonstat-conv installed in your system or have a version that is lower than 0.6, please (re)install it:
 
 ```
 npm install -g jsonstat-conv
@@ -351,7 +351,7 @@ jsonstat2arrobj unece.jsonstat unece-transp.json --by Country --drop Indicator
 
 Unfortunately, UNECE does not use [2-letter country codes](http://www.iso.org/iso/home/standards/country_codes/country_names_and_code_elements_txt-temp.htm). What country is *008*? The result is not as user-friendly as Eurostat's.
 
-Fortunately, we can use the label instead of the ID as the identifier of each category of the transposed dimension with the _--bylabel_ (_-l_) option (added in jsonstat-conv version 0.5.4):
+Fortunately, we can use the label instead of the ID as the identifier of each category of the transposed dimension with the _--bylabel_ (_-l_) option:
 
 ```
 jsonstat2arrobj unece.jsonstat unece.json --by Country --bylabel --drop Indicator
