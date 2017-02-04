@@ -478,7 +478,7 @@ In the output, dimensions are named according to their ID (age is *Alder*, conce
  ]
  ```
 
-The output is shorter and the filtering rules that must be applied simpler. We just want to keep one age group (*15-73*) and one concept (*ArbstyrkP1*, meaning "Labour force in per cent of the population, seasonally adjusted").
+The output is shorter and the filtering rules that must be applied simpler. We just want to keep one age group (*15-74*) and one concept (*ArbstyrkP1*, meaning "Labour force in per cent of the population, seasonally adjusted").
 
 ### 3. Filter data
 
@@ -581,7 +581,7 @@ https://idescat.github.io/visual/g/?id=e44d7a412fa02c70d3a51736527f6d81
 
 ?
 
-This was build using the [Visual Maker](http://idescat.github.io/visual/), a tool based on [Visual](https://github.com/idescat/visual).
+This was built using the [Visual Maker](http://idescat.github.io/visual/), a tool based on [Visual](https://github.com/idescat/visual).
 
 To draw a time series in a line chart, Visual expects that we provide two separate arrays: a **data array**
 
@@ -607,7 +607,7 @@ and a **time array**
 
 (Notice that the time format is not the same we have.)
 
-Producing this two arrays from previous **no-ratio.ndjson** is very simple:  
+Producing these two arrays from previous **no-ratio.ndjson** is very simple:  
 
 ```
 ndjson-map "d.time.slice(0,4)+d.time.slice(5,7)" < no-ratio.ndjson | ndjson-reduce > time.json
