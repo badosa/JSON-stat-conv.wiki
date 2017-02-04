@@ -2,6 +2,7 @@
 
 * [A Eurostat Example](#a-eurostat-example)
 * [A UNECE Example](#a-unece-example)
+* [A Norwegian Example](#a-norwegian-example)
 
 # A Eurostat Example
 
@@ -401,4 +402,235 @@ On Windows:
 
 ```
 curl -X POST -d "{ \"query\": [ { \"code\": \"Indicator\", \"selection\": { \"filter\": \"item\", \"values\": [ \"c0000233\" ] } }, { \"code\": \"Country\", \"selection\": { \"filter\": \"all\", \"values\": [ \"*\"] } } ], \"response\": { \"format\": \"json-stat\" } }" http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px | jsonstat2arrobj -b Country -d Indicator -l -k -t | json2csv > unece-semi.csv -w ";"
+```
+
+# A Norwegian Example
+
+Like UNECE's, [Statistics Norway's API](https://www.ssb.no/en/omssb/tjenester-og-verktoy/api/px-api) is rich and powerful and allows a high degree of dataset customization. Flexibility comes, of course, at a price: (JSON query's) complexity. Statistics Norway also offers [ready-made datasets](http://data.ssb.no/api/v0/dataset/?lang=en). Statistics Norway has predefined a collection of datasets, based on its most popular tables. The trade-off: these datasets cannot be customized.
+
+Take, for example, [dataset 1082](http://data.ssb.no/api/v0/dataset/1082?lang=en): it contains the population, by sex and one-year age groups and is perfect to build a population pyramid. But, what if instead we are interested in the total population by age group? Dataset 1082 does contain the male and female population but not the total population. Could we compute it on the fly from the terminal? In a single line? Yes, we can.
+
+Let's assume that we must analyze the differences in the participation rate between men and women in the Norwegian labor market. We want to use as indicator the female participation rate divided by the male participation rate.
+
+![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/norway.png)
+
+## Steps
+
+### 1. Retrieve the participation rate by sex in recent years from Statistics Norway
+
+[Dataset 1052](http://data.ssb.no/api/v0/dataset/1054?lang=en) from Statistics Norway provides a monthly time series of the main labor market concepts by sex and age (more than 18,000 values). Dataset 1082 in the JSON-stat format is available at:
+
+http://data.ssb.no/api/v0/dataset/1054.json?lang=en
+
+You can view the contents of the dataset at
+
+http://json-stat.com/explorer/#/http%3A%2F%2Fdata.ssb.no%2Fapi%2Fv0%2Fdataset%2F1054.json%3Flang%3Den
+
+To download the dataset from the command line, run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
+
+```
+curl http://data.ssb.no/api/v0/dataset/1054.json?lang=en -o no.jsonstat
+```
+
+### 2. Convert JSON-stat to a more popular JSON data structure
+
+We are going to calculate our ratio using the "Labour force in per cent of the population (seasonally adjusted)".
+
+Like in previous examples, we will use **jsonstat2arrobj** to convert JSON-stat to an array of objects. We will need to transpose by sex (*Kjonn*) to be able to compute the ratio.
+
+```
+jsonstat2arrobj no.jsonstat no.json --by Kjonn
+```
+
+In the output, dimensions are named according to their ID (age is *Alder*, concept is *ContentsCode*, time is *Tid*). And by default, categories of transposed dimensions are also named according to their ID (males, females and both sexes are "1", "2" and "0").
+
+```json
+[
+	{
+		"0": 2434,
+		"1": 1292,
+		"2": 1142,
+		"Alder": "15-74 years",
+		"ContentsCode": "Labour force, seasonally adjusted (1 000 persons)",
+		"Tid": "2006M02"
+	},
+	...
+]
+```
+
+ But by default categories are named according to their label. The **--cid** option allows us to change the default behavior.
+
+ ```
+ jsonstat2arrobj no.jsonstat no-id.json --by Kjonn --cid
+ ```
+
+ ```json
+ [
+ 	{
+ 		"0": 2434,
+ 		"1": 1292,
+ 		"2": 1142,
+ 		"Alder": "15-74",
+ 		"ContentsCode": "Arbstyrk",
+ 		"Tid": "2006M02"
+ 	},
+ 	...
+ ]
+ ```
+
+The output is shorter and the filtering rules that must be applied simpler. We just want to keep one age group (*15-73*) and one concept (*ArbstyrkP1*, meaning "Labour force in per cent of the population, seasonally adjusted").
+
+### 3. Filter data
+
+To filter data we need to be able to process the JSON output, element by element in the array. One way to achieve this is translating JSON into Newline Delimited JSON ([NDJSON](http://ndjson.org/)). For this task we will be using [ndjson-cli](http://npmjs.com/package/ndjson-cli).
+
+```
+npm install -g ndjson-cli
+```
+
+To convert JSON to NDJSON:
+
+```
+ndjson-split < no-id.json > no.ndjson
+```
+
+Now, instead of a single line with an array of objects, we have as many lines as objects.
+
+```json
+{"0":2434,"1":1292,"2":1142,"Alder":"15-74","ContentsCode":"Arbstyrk","Tid":"2006M02"}
+{"0":2436,"1":1291,"2":1144,"Alder":"15-74","ContentsCode":"Arbstyrk","Tid":"2006M03"}
+{"0":2434,"1":1289,"2":1145,"Alder":"15-74","ContentsCode":"Arbstyrk","Tid":"2006M04"}
+...
+```
+
+ndjson-cli provides a command to filter lines: **ndjson-filter**. We only need to provide the JavaScript filter condition that must be applied to each line. In our example, each line is an object that can be accessed in **ndjson-filter** as *d*.
+
+Because we are only interested in concept *ArbstyrkP1* and age *15-74*, the JavaScript expression would look like:
+
+```js
+d.ContentsCode==='ArbstyrkP1' && d.Alder==='15-74'
+```
+
+Because we don't want to keep lines that have missing values for *ArbstyrkP1*, we will also filter:
+
+```js
+d['0']!==null
+```
+
+(The *0* property has the value for both sexes.)
+
+```
+ndjson-filter "d.ContentsCode==='ArbstyrkP1' && d.Alder==='15-74' && d['0']!==null" < no.ndjson > no-filtered.ndjson
+```
+
+### 4. Transform data
+
+Now we need to compute the female (*d['2']*) / male (*d['2']*) ratio. We want to transform each line into a JSON that looks like this:
+
+```json
+{
+	"time": "2006M02",
+	"ratio": 0.8996036988110964
+}
+```
+
+**ndjson-map** is the command for the job:
+
+```
+ndjson-map "{time: d.Tid, ratio: d['2']/d['1']}" < no-filtered.ndjson > no-ratio.ndjson
+```
+
+But this is still NDJSON: to go back to JSON (an array of objects), use **ndjson-reduce**:
+
+```
+ndjson-reduce < no-ratio.ndjson > no-ratio.json
+```
+
+### 5.  Convert JSON to CSV
+
+Like in the previous examples, for this task we will use [d3-dsv](http://npmjs.com/package/d3-dsv), which includes a **json2csv** command:
+
+```
+json2csv < no-ratio.json > no.csv
+```
+
+```
+time,ratio
+2006M02,0.8996036988110964
+2006M03,0.9021164021164022
+2006M04,0.9045092838196286
+2006M05,0.9059602649006623
+2006M06,0.9072847682119205
+2006M07,0.9074074074074074
+...
+```
+
+### 6. Altogether now
+
+In a single line:
+
+```
+curl http://data.ssb.no/api/v0/dataset/1054.json?lang=en | jsonstat2arrobj -b Kjonn -c -t | ndjson-split | ndjson-filter "d.ContentsCode==='ArbstyrkP1' && d.Alder==='15-74' && d['0']!==null" | ndjson-map "{time: d.Tid, ratio: d['2']/d['1']}" | ndjson-reduce | json2csv > no.csv
+```
+
+### 7. Data visualization
+
+What if we wanted to build a line chart like this one
+
+https://idescat.github.io/visual/g/?id=e44d7a412fa02c70d3a51736527f6d81
+
+?
+
+This was build using the [Visual Maker](http://idescat.github.io/visual/), a tool based on [Visual](https://github.com/idescat/visual).
+
+To draw a time series in a line chart, Visual expects that we provide two separate arrays: a **data array**
+
+```
+[
+  0.8996036988110964,
+  0.9021164021164022,
+  0.9045092838196286,
+  ...
+]
+```
+
+and a **time array**
+
+```
+[
+  "200602",
+  "200603",
+  "200604",
+  ...
+]
+```
+
+(Notice that the time format is not the same we have.)
+
+Producing this two arrays from previous **no-ratio.ndjson** is very simple:  
+
+```
+ndjson-map "d.time.slice(0,4)+d.time.slice(5,7)" < no-ratio.ndjson | ndjson-reduce > time.json
+```
+
+```
+ndjson-map "d.ratio" < no-ratio.ndjson | ndjson-reduce > data.json
+```
+
+(You can see the actual code of the visualization in [this gist](https://api.github.com/gists/e44d7a412fa02c70d3a51736527f6d81): see property *files.source.json.content*.)
+
+### 8. A final warning
+
+Of course, this example was designed for demo purposes: do not retrieve a ready-made dataset with more than 18,000 values when you only care about less than 300! There is a better way! At least, in Norway: build your own customized dataset from table 08931 selecting *ArbstyrkP1* as the only concept (male, female, no age groups).
+
+Like this:
+
+```
+curl -X POST -d '{ "query": [ { "code": "Kjonn", "selection": { "filter": "item", "values": [ "1", "2" ] } }, { "code": "ContentsCode", "selection": { "filter": "item", "values": [ "ArbstyrkP1" ] } } ], "response": { "format": "json-stat" } }' http://data.ssb.no/api/v0/en/table/08931 | jsonstat2arrobj -b Kjonn -c -t | ndjson-split | ndjson-filter "d['1']!==null" | ndjson-map "{time: d.Tid, ratio: d['2']/d['1']}" | ndjson-reduce | json2csv > no.csv
+```
+
+On Windows use this version instead:
+
+```
+curl -X POST -d "{ \"query\": [ { \"code\": \"Kjonn\", \"selection\": { \"filter\": \"item\", \"values\": [ \"1\", \"2\" ] } }, { \"code\": \"ContentsCode\", \"selection\": { \"filter\": \"item\", \"values\": [ \"ArbstyrkP1\" ] } } ], \"response\": { \"format\": \"json-stat\" } }" http://data.ssb.no/api/v0/en/table/08931 | jsonstat2arrobj -b Kjonn -c -t | ndjson-split | ndjson-filter "d['1']!==null" | ndjson-map "{time: d.Tid, ratio: d['2']/d['1']}" | ndjson-reduce | json2csv > no.csv
 ```
