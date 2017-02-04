@@ -525,7 +525,7 @@ ndjson-filter "d.ContentsCode==='ArbstyrkP1' && d.Alder==='15-74' && d['0']!==nu
 
 ### 4. Transform data
 
-Now we need to compute the female (*d['2']*) / male (*d['2']*) ratio. We want to transform each line into a JSON that looks like this:
+Now we need to compute the female (*d['2']*) / male (*d['1']*) ratio. We want to transform each line into a JSON that looks like this:
 
 ```json
 {
