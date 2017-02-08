@@ -642,7 +642,7 @@ curl -X POST -d "{ \"query\": [ { \"code\": \"Kjonn\", \"selection\": { \"filter
 
 # An Irish Example
 
-Let's assume that we must build the population pyramids of Ireland.
+Let's assume that we must build the population pyramid of Ireland.
 
 ![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/ireland.png)
 
@@ -678,7 +678,7 @@ curl http://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/respons
 
 ### 2. Convert JSON-stat to a more popular JSON data structure
 
-In this step, we will convert the JSON-stat file into an array of objects transposing dimension *Sex*. The dataset contains a dimension (*Statistic*) with a single category (*Population Estimates (Persons in April) (Thousand)*): we won't need it. Using jsonstat2arrobj like in previous examples:
+In this step, we will convert the JSON-stat file into an array of objects transposing dimension *Sex*. The dataset contains a dimension (*Statistic*) with a single category (*Population Estimates (Persons in April) (Thousand)*): we won't need it. Using **jsonstat2arrobj** like in previous examples:
 
 ```
 jsonstat2arrobj ie.jsonstat ie.json --drop Statistic --by Sex --bylabel
@@ -769,7 +769,7 @@ leads to the same result as:
 json2csv < ie-pyram.json > ie.csv
 ```
 
-We've ended up with CSV that looks like this:
+We've ended up with a CSV that looks like this:
 
 ```
 Age,Male,Female
