@@ -3,6 +3,9 @@
 * [A Eurostat Example](#a-eurostat-example)
 * [A UNECE Example](#a-unece-example)
 * [A Norwegian Example](#a-norwegian-example)
+* [An Irish Example](#an-irish-example)
+
+Please, read the examples in order: **their requirements are incremental**.
 
 # A Eurostat Example
 
@@ -458,7 +461,7 @@ In the output, dimensions are named according to their ID (age is *Alder*, conce
 ]
 ```
 
- But by default categories are named according to their label. The **--cid** option allows us to change the default behavior.
+ But by default categories are named according to their label. The _--cid_ option allows us to change the default behavior.
 
  ```
  jsonstat2arrobj no.jsonstat no-id.json --by Kjonn --cid
@@ -545,6 +548,8 @@ But this is still NDJSON: to go back to JSON (an array of objects), use **ndjson
 ```
 ndjson-reduce < no-ratio.ndjson > no-ratio.json
 ```
+
+(In the [Irish Example](#an-irish-example), we will see that **ndjson-reduce** is not actually required.)
 
 ### 5.  Convert JSON to CSV
 
@@ -634,3 +639,158 @@ On Windows use this version instead:
 ```
 curl -X POST -d "{ \"query\": [ { \"code\": \"Kjonn\", \"selection\": { \"filter\": \"item\", \"values\": [ \"1\", \"2\" ] } }, { \"code\": \"ContentsCode\", \"selection\": { \"filter\": \"item\", \"values\": [ \"ArbstyrkP1\" ] } } ], \"response\": { \"format\": \"json-stat\" } }" http://data.ssb.no/api/v0/en/table/08931 | jsonstat2arrobj -b Kjonn -c -t | ndjson-split | ndjson-filter "d['1']!==null" | ndjson-map "{time: d.Tid, ratio: d['2']/d['1']}" | ndjson-reduce | json2csv > no.csv
 ```
+
+# An Irish Example
+
+Let's assume that we must build the population pyramids of Ireland.
+
+![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/ireland.png)
+
+## Steps
+
+### 1. Retrieve the population by sex from the Central Statistics Office of Ireland
+
+You'll need to find the JSON-stat dataset URL on CSO's Statbank API. Go to
+
+http://www.cso.ie/webserviceclient/DatasetListing.aspx
+
+and then
+
+```
+People and Society
+  > Annual Population Estimates
+    > Population Estimates (Persons in April) by Age Group, Sex and Year
+```
+
+[Dataset PEA01](http://www.cso.ie/webserviceclient/DatasetDetails.aspx?id=PEA01) from CSO provides a yearly time series of population by sex. It is available in the JSON-stat format at:
+
+http://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/responseinstance/PEA01
+
+You can view the contents of the dataset at
+
+http://json-stat.com/explorer/#/http%3A%2F%2Fwww.cso.ie%2FStatbankServices%2FStatbankServices.svc%2Fjsonservice%2Fresponseinstance%2FPEA01
+
+To download the dataset from the command line, run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
+
+```
+curl http://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/responseinstance/PEA01 -o ie.jsonstat
+```
+
+### 2. Convert JSON-stat to a more popular JSON data structure
+
+In this step, we will convert the JSON-stat file into an array of objects transposing dimension *Sex*. The dataset contains a dimension (*Statistic*) with a single category (*Population Estimates (Persons in April) (Thousand)*): we won't need it. Using jsonstat2arrobj like in previous examples:
+
+```
+jsonstat2arrobj ie.jsonstat ie.json --drop Statistic --by Sex --bylabel
+```
+
+Or using the stream interface:
+
+```
+jsonstat2arrobj < ie.jsonstat > ie.json --drop Statistic --by Sex --bylabel --stream
+```
+
+The only difference between the previous two lines is that in the stream interface *ie.json* will be written even though it already existed while in the non-stream interface a new filename is used to avoid losing the content of an existing file.
+
+### 3. Filter data
+
+To filter data we need to be able to process the JSON output, element by element in the array. As in the Norwegian example, we will be using [ndjson-cli](http://npmjs.com/package/ndjson-cli) for this.
+
+First we need to convert JSON to [NDJSON](http://ndjson.org/):
+
+```
+ndjson-split < ie.json > ie.ndjson
+```
+
+Because we are only interested in data for the latest year (2016 at the time of writing), we need to apply this filtering condition:
+
+```js
+d.Year==='2016'
+```
+
+We also want to remove the age total (*All ages*) and all the subtotals included in the dataset:
+
+* _15 years and over_
+* _65 years and over_
+* _0 - 4 years_
+* _0 - 14 years_
+* _15 - 24 years_
+* _25 - 44 years_
+* _45 - 64 years_
+
+They are not needed to build a population pyramid. One way to achieve this in JavaScript is:
+
+```js
+[
+  'All ages',
+  '15 years and over',
+  '65 years and over',
+  '0 - 4 years',
+  '0 - 14 years',
+  '15 - 24 years',
+  '25 - 44 years',
+  '45 - 64 years'
+].indexOf( d['Age Group'] ) < 0
+```
+
+The resulting filtering command is then:
+
+```
+ndjson-filter "d.Year==='2016' && ['All ages', '15 years and over', '65 years and over', '0 - 4 years', '0 - 14 years', '15 - 24 years', '25 - 44 years', '45 - 64 years'].indexOf(d['Age Group'])<0" < ie.ndjson > ie-filtered.ndjson
+```
+
+### 4. Transform data
+
+Many visualization tools do not have pyramids as a type of chart, because they are actually just a special case of a bar chart where the male values have negative values. This is the case of Google Sheets, the tool we are going to use. So the next step is to keep only the information we want and multiply male values by -1.
+
+```
+ndjson-map "{ Age: d['Age Group'], Sex: d.Sex, Male: -1*d.Male, Female: d.Female }" < ie-filtered.ndjson > ie-pyram.ndjson
+```
+
+In the Norwegian example, we used **ndjson-reduce** to go back from NDJSON to JSON.
+
+```
+ndjson-reduce < ie-pyram.ndjson > ie-pyram.json
+```
+
+But this is not strictly necessary.
+
+### 5.  Convert JSON to CSV
+
+It is not strictly necessary because **json2csv** supports NDJSON as input (_-n_ option):
+
+```
+json2csv -n < ie-pyram.ndjson > ie.csv
+```
+
+leads to the same result as:
+
+```
+json2csv < ie-pyram.json > ie.csv
+```
+
+We've ended up with CSV that looks like this:
+
+```
+Age,Male,Female
+Under 1 year,-33.9,32.3
+1 - 4 years,-148,141.3
+5 - 9 years,-183.8,179.4
+10 - 14 years,-163.4,157.1
+15 - 19 years,-148,140.1
+...
+```
+
+### 6. Altogether now
+
+In a single line:
+
+```
+curl http://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/responseinstance/PEA01 | jsonstat2arrobj -d Statistic -b Sex -l -t | ndjson-split | ndjson-filter "d.Year==='2016' && ['All ages', '15 years and over', '65 years and over', '0 - 4 years', '0 - 14 years', '15 - 24 years', '25 - 44 years', '45 - 64 years'].indexOf(d['Age Group'])<0" | ndjson-map "{Age: d['Age Group'], Sex: d.Sex, Male: -1*d.Male, Female: d.Female}" | json2csv -n > ie.csv
+```
+
+### 7. Data visualization
+
+Finally, we import our CSV into Google Sheets. There, we must highlight all the data (including labels), click on the *Insert chart* icon, select the horizontal bar chart in the *Recommendations* tab and, in the *Customization* tab, check the *Stack* and *Reverse* boxes.
+
+And that's all!
