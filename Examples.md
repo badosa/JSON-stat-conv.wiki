@@ -800,7 +800,7 @@ And that's all!
 
 According to the [World Happiness Report 2016 Update](http://worldhappiness.report/ed/2016/), people who live in Denmark are the happiest in the world. Let's try to build a simple summary report on Danish quality of life key figures like this one:
 
-![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/ireland.png)
+![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/denmark.png)
 
 In this example we will use the tools also shown in the previous ones ([jsonstat-conv](http://npmjs.com/package/jsonstat-conv), [ndjson-cli](http://npmjs.com/package/ndjson-cli)) but we will add a new one to the formula: [ndjson-format](https://www.npmjs.com/package/ndjson-format), a module that allows you to format NDJSON using a [ES2015 template literals](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Template_literals).
 
