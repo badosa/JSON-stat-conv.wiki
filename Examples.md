@@ -818,9 +818,7 @@ http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*
 
 You can view the contents of the dataset at
 
-```
 http://json-stat.com/explorer/#/http%3A%2F%2Fapi.statbank.dk%2Fv1%2Fdata%2FLIVO1%2FJSONSTAT%3Flang%3Den%26Tid%3D2010%252C2014%26AKTP%3D*
-```
 
 To download the dataset from the command line, run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
 
