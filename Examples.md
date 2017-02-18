@@ -4,6 +4,7 @@
 * [A UNECE Example](#a-unece-example)
 * [A Norwegian Example](#a-norwegian-example)
 * [An Irish Example](#an-irish-example)
+* [A Danish Example](#a-danish-example)
 
 Please, read the examples in order: **their requirements are incremental**.
 
@@ -17,7 +18,7 @@ Let's assume that we must build a spreadsheet table of unemployment rate by coun
 
 ### 1. Retrieve the unemployment rate by country in recent years from Eurostat
 
-You'll need to find the Eurostat dataset id. Go to
+You'll need to find the Eurostat dataset identifier. Go to
 
 http://ec.europa.eu/eurostat/data/database
 
@@ -355,7 +356,7 @@ jsonstat2arrobj unece.jsonstat unece-transp.json --by Country --drop Indicator
 
 Unfortunately, UNECE does not use [2-letter country codes](http://www.iso.org/iso/home/standards/country_codes/country_names_and_code_elements_txt-temp.htm). What country is *008*? The result is not as user-friendly as Eurostat's.
 
-Fortunately, we can use the label instead of the ID as the identifier of each category of the transposed dimension with the _--bylabel_ (_-l_) option:
+Fortunately, we can use the label instead of the identifier as the name of each category of the transposed dimension with the _--bylabel_ (_-l_) option:
 
 ```
 jsonstat2arrobj unece.jsonstat unece.json --by Country --bylabel --drop Indicator
@@ -445,7 +446,7 @@ Like in previous examples, we will use **jsonstat2arrobj** to convert JSON-stat 
 jsonstat2arrobj no.jsonstat no.json --by Kjonn
 ```
 
-In the output, dimensions are named according to their ID (age is *Alder*, concept is *ContentsCode*, time is *Tid*). And by default, categories of transposed dimensions are also named according to their ID (males, females and both sexes are "1", "2" and "0").
+In the output, dimensions are named according to their identifier (age is *Alder*, concept is *ContentsCode*, time is *Tid*). And by default, categories of transposed dimensions are also named according to their identifier (males, females and both sexes are "1", "2" and "0").
 
 ```json
 [
@@ -794,3 +795,105 @@ curl http://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/respons
 Finally, we import our CSV into Google Sheets. There, we must highlight all the data (including labels), click on the *Insert chart* icon, select the horizontal bar chart in the *Recommendations* tab and, in the *Customization* tab, check the *Stack* and *Reverse* boxes.
 
 And that's all!
+
+# A Danish Example
+
+According to the [World Happiness Report 2016 Update](http://worldhappiness.report/ed/2016/), people who live in Denmark are the happiest in the world. Let's try to build a simple summary report on Danish quality of life key figures like this one:
+
+![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/ireland.png)
+
+In this example we will use the tools also shown in the previous ones ([jsonstat-conv](http://npmjs.com/package/jsonstat-conv), [ndjson-cli](http://npmjs.com/package/ndjson-cli)) but we will add a new one to the formula: [ndjson-format](https://www.npmjs.com/package/ndjson-format), a module that allows you to format NDJSON using a [ES2015 template literals](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Template_literals).
+
+```
+npm install -g jsonstat-format
+```
+
+## Steps
+
+### 1. Retrieve the quality of life key figures from Statistics Denmark
+
+Dataset [LIVO1](http://api.statbank.dk/v1/tableinfo/LIVO1?lang=en) available in the [Statistics Denmark API](http://www.dst.dk/en/Statistik/statistikbanken/api) has exactly the information we need. At the time of writing, this dataset contained a time series from 2008 to 2015. To simplify the analysis we will compare 2014 with 2010 (the latest year available has missing values and so do the first years). The customized JSON-stat dataset we will use is:
+
+http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*
+
+You can view the contents of the dataset at
+
+```
+http://json-stat.com/explorer/#/http%3A%2F%2Fapi.statbank.dk%2Fv1%2Fdata%2FLIVO1%2FJSONSTAT%3Flang%3Den%26Tid%3D2010%252C2014%26AKTP%3D*
+```
+
+To download the dataset from the command line, run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
+
+```
+curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" -o dk.jsonstat
+```
+
+### 2. Convert JSON-stat to a more popular JSON data structure
+
+Because we want to compute the 2014-2010 change in the different key figures, we will transpose the data by time (*Tid*) and drop the constant dimensions (*OMRÅDE* and *ContentsCode*):
+
+```
+jsonstat2arrobj < dk.jsonstat > dk.json --by Tid --label --drop OMRÅDE,ContentsCode --stream
+```
+
+Nothing new under the sun so far.
+
+### 3. Transform data
+
+This is the kind of output we are looking for:
+
+```
+↑ Life expectancy (years): 80.6 (+1.4)
+↓ General medical treatment, 30-59-year-olds (per inhabitant): 6.5 (-0.3)
+...
+```
+
+The first thing we need is a symbol indicating if the key figure increased (↑) or decreased (↓) between 2010 and 2014. Using [ES2015 template literals](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Template_literals), if *this* represents an element in the array:
+
+```js
+`${this["2014"] > this["2010"] ? "\u2191" : "\u2193"}`
+```
+
+Then we need to retrieve the key figure name (*AKTP*) and its value in 2014:
+
+```js
+`${this["AKTP"]}: ${this["2014"]}`
+```
+
+Finally we want to include, in brackets, the change between the two years rounded off to one decimal place, adding a *+* if the difference is positive:
+
+```js
+`(${this["2014"] > this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})`
+```
+
+The full template literal is:
+
+```js
+`${this["2014"] > this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"] > this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})`
+```
+
+**ndjson-format** allows us to transform NDJSON using template literals. To be able to use **ndjson-format** first we need to convert *dk.json* into NDJSON with **ndjson-split** (included in [ndjson-cli](http://npmjs.com/package/ndjson-cli)):
+
+```
+ndjson-split < dk.json | ndjson-format  > dk.txt '${this["2014"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"]>this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})'
+```
+
+On **Windows**, quotes are treated differently: the previous line must be rewritten as:
+
+```
+ndjson-split < dk.json | ndjson-format  > dk.txt "${this['2014']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2014']} (${this['2014']>this['2010'] ? '+' : ''}${(this['2014']-this['2010']).toFixed(1)})"
+```
+
+### 4. Altogether now
+
+All the process in a single line:
+
+```
+curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d OMRÅDE,ContentsCode -t | ndjson-split | ndjson-format > dk.txt '${this["2014"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"]>this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})'
+```
+
+On Windows:
+
+```
+curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d OMRÅDE,ContentsCode -t | ndjson-split | ndjson-format > dk.txt "${this['2014']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2014']} (${this['2014']>this['2010'] ? '+' : ''}${(this['2014']-this['2010']).toFixed(1)})"
+```
