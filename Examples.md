@@ -828,10 +828,10 @@ curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP
 
 ### 2. Convert JSON-stat to a more popular JSON data structure
 
-Because we want to compute the 2014-2010 change in the different key figures, we will transpose the data by time (*Tid*) and drop the constant dimensions (*OMRÅDE* and *ContentsCode*):
+Because we want to compute the 2014-2010 change in the different key figures, we will transpose the data by time (*Tid*) and drop the constant dimensions (*ContentsCode*):
 
 ```
-jsonstat2arrobj < dk.jsonstat > dk.json --by Tid --label --drop OMRÅDE,ContentsCode --stream
+jsonstat2arrobj < dk.jsonstat > dk.json --by Tid --label --drop ContentsCode --stream
 ```
 
 Nothing new under the sun so far.
@@ -887,11 +887,11 @@ ndjson-split < dk.json | ndjson-format  > dk.txt "${this['2014']>this['2010'] ? 
 All the process in a single line:
 
 ```
-curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d OMRÅDE,ContentsCode -t | ndjson-split | ndjson-format > dk.txt '${this["2014"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"]>this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})'
+curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt '${this["2014"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"]>this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})'
 ```
 
 On Windows:
 
 ```
-curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d OMRÅDE,ContentsCode -t | ndjson-split | ndjson-format > dk.txt "${this['2014']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2014']} (${this['2014']>this['2010'] ? '+' : ''}${(this['2014']-this['2010']).toFixed(1)})"
+curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt "${this['2014']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2014']} (${this['2014']>this['2010'] ? '+' : ''}${(this['2014']-this['2010']).toFixed(1)})"
 ```
