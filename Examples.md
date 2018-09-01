@@ -80,7 +80,7 @@ jsonstat2csv eurostat.jsonstat eurostat-semi.csv --column ";"
 jsonstat2csv eurostat.jsonstat eurostat-status.csv --status --vlabel rate --slabel symbol
 ```
 
-**jsonstat2csv** also allows you to create a rich CSV document with extra metadata header lines (CSV-stat).
+**jsonstat2csv** also allows you to create a rich CSV document with extra metadata header lines ([CSV-stat](https://github.com/badosa/CSV-stat)).
 
 ```
 jsonstat2csv eurostat.jsonstat eurostat.jsv --rich
