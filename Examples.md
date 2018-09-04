@@ -147,10 +147,16 @@ That is, we need to transpose the values by _geo_:
 jsonstat2arrobj eurostat.jsonstat eurostat-transp.json --by geo
 ```
 
-Dataset **tesem120** contains several single-category dimensions: _sex_ and _age_ are always "Total" and _unit_ is always "Percentage of active population". We can remove them from the transposed JSON:
+Dataset **tesem120** contains several single-category dimensions: <strike>_sex_ and _age_ are always "Total" and _unit_ is always "Percentage of active population"</strike>. **Correction**: That was true in the past, but at some point **tesem120** began including data by sex. This could also happen in the future with **age** or even **unit**. Because we are only interested in unemployment as a percentage of active population (PC_ACT) and we don't care about _sex_ or _age_, we need to create a subset of eurostat.jsonstat:
 
 ```
-jsonstat2arrobj eurostat.jsonstat eurostat-drop.json --by geo --drop sex,age,unit
+jsonstatslice eurostat.jsonstat eurostat-subset.jsonstat --filter sex=T,age=TOTAL,unit=PC_ACT
+```
+
+Now that we are sure that _sex_, _age_ and _unit_ are single-category dimensions, we can remove them from the transposed JSON:
+
+```
+jsonstat2arrobj eurostat-subset.jsonstat eurostat-drop.json --by geo --drop sex,age,unit
 ```
 
 ### 4. Convert JSON to CSV
@@ -170,7 +176,7 @@ json2csv < eurostat-drop.json > eurostat.csv
 The resulting CSV has comma as the column delimiter and dot as the decimal mark. If what you need is a CSV with comma as the decimal mark, first you must use the **jsonstat2arrobj** _--comma_ (decimal mark) option:
 
 ```
-jsonstat2arrobj eurostat.jsonstat eurostat-comma.json --by geo --drop sex,age,unit --comma
+jsonstat2arrobj eurostat-subset.jsonstat eurostat-comma.json --by geo --drop sex,age,unit --comma
 ```
 
 And then specify in **json2csv** a different column delimiter (for example, a semicolon):
@@ -186,7 +192,9 @@ All the process has required three lines and three files (_eurostat.jsonstat_, _
 ```
 curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 -o eurostat.jsonstat
 
-jsonstat2arrobj eurostat.jsonstat eurostat-drop.json --by geo --drop sex,age,unit
+jsonstatslice eurostat.jsonstat eurostat-subset.jsonstat --filter sex=T,age=TOTAL,unit=PC_ACT
+
+jsonstat2arrobj eurostat-subset.jsonstat eurostat-drop.json --by geo --drop sex,age,unit
 
 json2csv < eurostat-drop.json > eurostat.csv
 ```
@@ -208,19 +216,19 @@ jsonstat2arrobj < eurostat.jsonstat > eurostat.json --stream
 So to get a comma-delimited CSV with dot as the decimal mark in a single line:
 
 ```
-curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstat2arrobj --by geo --drop sex,age,unit --stream | json2csv > eurostat.csv
+curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstatslice --filter sex=T,age=TOTAL,unit=PC_ACT --stream | jsonstat2arrobj --by geo --drop sex,age,unit --stream | json2csv > eurostat.csv
 ```
 
 Or a little shorter:
 
 ```
-curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstat2arrobj -b geo -d sex,age,unit -t | json2csv > eurostat.csv
+curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstatslice -f sex=T,age=TOTAL,unit=PC_ACT -t | jsonstat2arrobj -b geo -d sex,age,unit -t | json2csv > eurostat.csv
 ```
 
 And to get a semicolon-delimited CSV with comma as the decimal mark:
 
 ```
-curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstat2arrobj -b geo -d sex,age,unit -k -t | json2csv > eurostat-semi.csv -w ";"
+curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstatslice -f sex=T,age=TOTAL,unit=PC_ACT -t | jsonstat2arrobj -b geo -d sex,age,unit -k -t | json2csv > eurostat-semi.csv -w ";"
 ```
 
 # A UNECE Example
