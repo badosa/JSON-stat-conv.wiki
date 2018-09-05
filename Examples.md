@@ -458,57 +458,63 @@ To download the dataset from the command line, run [cURL](https://curl.haxx.se/d
 curl http://data.ssb.no/api/v0/dataset/1054.json?lang=en -o no.jsonstat
 ```
 
-### 2. Convert JSON-stat to a more popular JSON data structure
+### 2. Filter data
 
-We are going to calculate our ratio using the "Labour force in per cent of the population (seasonally adjusted)".
+The dataset is big because it contains many indicators available by sex and age (besides time). Because we are going to calculate our ratio using the "Labour force in per cent of the population (seasonally adjusted)" (*ArbstyrkP1*), we don't really need any other categories of the *ContentsCode* dimension. And because we are not going to compute results by age (*Alder*), we just need to keep the *15-74* category. Creating a JSON-stat subset is easy with **jsonstatslice**.
+
+```
+jsonstatslice no.jsonstat no-subset.jsonstat --filter ContentsCode=ArbstyrkP1,Alder=15-74
+```
+
+### 3. Convert JSON-stat to a more popular JSON data structure
 
 Like in previous examples, we will use **jsonstat2arrobj** to convert JSON-stat to an array of objects. We will need to transpose by sex (*Kjonn*) to be able to compute the ratio.
 
 ```
-jsonstat2arrobj no.jsonstat no.json --by Kjonn
+jsonstat2arrobj no-subset.jsonstat no.json --by Kjonn
 ```
 
 In the output, dimensions are named according to their identifier (age is *Alder*, concept is *ContentsCode*, time is *Tid*). And by default, categories of transposed dimensions are also named according to their identifier (males, females and both sexes are "1", "2" and "0").
 
 ```json
 [
-	{
-		"0": 2434,
-		"1": 1292,
-		"2": 1142,
-		"Alder": "15-74 years",
-		"ContentsCode": "Labour force, seasonally adjusted (1 000 persons)",
-		"Tid": "2006M02"
-	},
-	...
+  {
+    "0": 71.4,
+    "1": 75,
+    "2": 67.7,
+    "Alder": "15-74 years",
+    "ContentsCode": "Labour force in per cent of the population, seasonally adjusted",
+    "Tid": "2006M02"
+  },
+  ...
 ]
 ```
 
- But by default categories are named according to their label. The _--cid_ option allows us to change the default behavior.
+But by default categories are named according to their label. The _--cid_ option allows us to change the default behavior.
 
  ```
- jsonstat2arrobj no.jsonstat no-id.json --by Kjonn --cid
+ jsonstat2arrobj no-subset.jsonstat no-id.json --by Kjonn --cid
  ```
 
  ```json
  [
- 	{
- 		"0": 2434,
- 		"1": 1292,
- 		"2": 1142,
- 		"Alder": "15-74",
- 		"ContentsCode": "Arbstyrk",
- 		"Tid": "2006M02"
- 	},
- 	...
+   {
+    "0": 71.4,
+    "1": 75,
+    "2": 67.7,
+    "Alder": "15-74",
+    "ContentsCode": "ArbstyrkP1",
+    "Tid": "2006M02"
+   },
+   ...
  ]
  ```
 
-The output is shorter and the filtering rules that must be applied simpler. We just want to keep one age group (*15-74*) and one concept (*ArbstyrkP1*, meaning "Labour force in per cent of the population, seasonally adjusted").
+The output is shorter and the rules that must be applied later will be simpler.
 
-### 3. Filter data
+### 4. Filter missing values
 
-To filter data we need to be able to process the JSON output, element by element in the array. One way to achieve this is translating JSON into Newline Delimited JSON ([NDJSON](http://ndjson.org/)). For this task we will be using [ndjson-cli](http://npmjs.com/package/ndjson-cli).
+To filter missing values we need to be able to process the JSON output, element by element in the array. One way to achieve this is translating JSON into Newline Delimited JSON ([NDJSON](http://ndjson.org/)). For this task we will be using [ndjson-cli](http://npmjs.com/package/ndjson-cli).
 
 ```
 npm install -g ndjson-cli
@@ -523,21 +529,15 @@ ndjson-split < no-id.json > no.ndjson
 Now, instead of a single line with an array of objects, we have as many lines as objects.
 
 ```json
-{"0":2434,"1":1292,"2":1142,"Alder":"15-74","ContentsCode":"Arbstyrk","Tid":"2006M02"}
-{"0":2436,"1":1291,"2":1144,"Alder":"15-74","ContentsCode":"Arbstyrk","Tid":"2006M03"}
-{"0":2434,"1":1289,"2":1145,"Alder":"15-74","ContentsCode":"Arbstyrk","Tid":"2006M04"}
+{"0":71.4,"1":75,"2":67.7,"Alder":"15-74","ContentsCode":"ArbstyrkP1","Tid":"2006M02"}
+{"0":71.4,"1":74.9,"2":67.7,"Alder":"15-74","ContentsCode":"ArbstyrkP1","Tid":"2006M03"}
+{"0":71.4,"1":74.9,"2":67.8,"Alder":"15-74","ContentsCode":"ArbstyrkP1","Tid":"2006M04"}
 ...
 ```
 
 ndjson-cli provides a command to filter lines: **ndjson-filter**. We only need to provide the JavaScript filter condition that must be applied to each line. In our example, each line is an object that can be accessed in **ndjson-filter** as *d*.
 
-Because we are only interested in concept *ArbstyrkP1* and age *15-74*, the JavaScript expression would look like:
-
-```js
-d.ContentsCode==='ArbstyrkP1' && d.Alder==='15-74'
-```
-
-Because we don't want to keep lines that have missing values for *ArbstyrkP1*, we will also filter:
+Because we don't want to keep lines that have missing values for *ArbstyrkP1*, we will filter:
 
 ```js
 d['0']!==null
@@ -546,17 +546,17 @@ d['0']!==null
 (The *0* property has the value for both sexes.)
 
 ```
-ndjson-filter "d.ContentsCode==='ArbstyrkP1' && d.Alder==='15-74' && d['0']!==null" < no.ndjson > no-filtered.ndjson
+ndjson-filter "d['0']!==null" < no.ndjson > no-filtered.ndjson
 ```
 
-### 4. Transform data
+### 5. Transform data
 
 Now we need to compute the female (*d['2']*) / male (*d['1']*) ratio. We want to transform each line into a JSON that looks like this:
 
 ```json
 {
-	"time": "2006M02",
-	"ratio": 0.8996036988110964
+  "time": "2006M02",
+  "ratio": 0.8996036988110964
 }
 ```
 
@@ -574,7 +574,7 @@ ndjson-reduce < no-ratio.ndjson > no-ratio.json
 
 (In the [Irish Example](#an-irish-example), we will see that **ndjson-reduce** is not actually required.)
 
-### 5.  Convert JSON to CSV
+### 6. Convert JSON to CSV
 
 Like in the previous examples, for this task we will use [d3-dsv](http://npmjs.com/package/d3-dsv), which includes a **json2csv** command:
 
@@ -584,24 +584,24 @@ json2csv < no-ratio.json > no.csv
 
 ```
 time,ratio
-2006M02,0.8996036988110964
-2006M03,0.9021164021164022
-2006M04,0.9045092838196286
-2006M05,0.9059602649006623
-2006M06,0.9072847682119205
-2006M07,0.9074074074074074
+2006M02,0.9026666666666667
+2006M03,0.9038718291054739
+2006M04,0.90520694259012
+2006M05,0.9054593874833556
+2006M06,0.905710491367862
+2006M07,0.9060846560846562
 ...
 ```
 
-### 6. Altogether now
+### 7. Altogether now
 
 In a single line:
 
 ```
-curl http://data.ssb.no/api/v0/dataset/1054.json?lang=en | jsonstat2arrobj -b Kjonn -c -t | ndjson-split | ndjson-filter "d.ContentsCode==='ArbstyrkP1' && d.Alder==='15-74' && d['0']!==null" | ndjson-map "{time: d.Tid, ratio: d['2']/d['1']}" | ndjson-reduce | json2csv > no.csv
+curl http://data.ssb.no/api/v0/dataset/1054.json?lang=en | jsonstatslice -f ContentsCode=ArbstyrkP1,Alder=15-74 -t | jsonstat2arrobj -b Kjonn -c -t | ndjson-split | ndjson-filter "d['0']!==null" | ndjson-map "{time: d.Tid, ratio: d['2']/d['1']}" | ndjson-reduce | json2csv > no.csv
 ```
 
-### 7. Data visualization
+### 8. Data visualization
 
 What if we wanted to build a line chart like this one
 
@@ -615,9 +615,9 @@ To draw a time series in a line chart, Visual expects that we provide two separa
 
 ```
 [
-  0.8996036988110964,
-  0.9021164021164022,
-  0.9045092838196286,
+  0.9026666666666667,
+  0.9038718291054739,
+  0.90520694259012,
   ...
 ]
 ```
