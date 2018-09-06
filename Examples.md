@@ -605,7 +605,7 @@ curl http://data.ssb.no/api/v0/dataset/1054.json?lang=en | jsonstatslice -f Cont
 
 What if we wanted to build a line chart like this one
 
-https://idescat.github.io/visual/g/?id=e44d7a412fa02c70d3a51736527f6d81
+https://idescat.github.io/visual/g/?id=783e8ac99d7f0a67c5a9e0c7ee0782d9
 
 ?
 
@@ -645,7 +645,7 @@ ndjson-map "d.time.slice(0,4)+d.time.slice(5,7)" < no-ratio.ndjson | ndjson-redu
 ndjson-map "d.ratio" < no-ratio.ndjson | ndjson-reduce > data.json
 ```
 
-(You can see the actual code of the visualization in [this gist](https://api.github.com/gists/e44d7a412fa02c70d3a51736527f6d81): see property *files.source.json.content*.)
+(You can see the actual code of the visualization in [this gist](https://api.github.com/gists/783e8ac99d7f0a67c5a9e0c7ee0782d9): see property *files.source.json.content*.)
 
 ### 8. A final warning
 
