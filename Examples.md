@@ -438,7 +438,7 @@ Take, for example, [dataset 1082](http://data.ssb.no/api/v0/dataset/1082?lang=en
 
 Let's assume that we must analyze the differences in the participation rate between men and women in the Norwegian labor market. We want to use as indicator the female participation rate divided by the male participation rate.
 
-![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/norway.png)
+![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/norway2018.png)
 
 ## Steps
 
