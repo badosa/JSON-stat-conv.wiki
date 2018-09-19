@@ -20,7 +20,7 @@ Let's assume that we must build a spreadsheet table of unemployment rate by coun
 
 You'll need to find the Eurostat dataset identifier. Go to
 
-http://ec.europa.eu/eurostat/data/database
+https://ec.europa.eu/eurostat/data/database
 
 and then
 
@@ -32,16 +32,16 @@ Tables on EU policy
 
 Connect to the JSON-stat Eurostat API to retrieve dataset **tesem120**:
 
-http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1
+https://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1
 
 You can view the contents of the dataset at
 
-http://json-stat.com/explorer/#/http%3A%2F%2Fec.europa.eu%2Feurostat%2Fwdds%2Frest%2Fdata%2Fv2.1%2Fjson%2Fen%2Ftesem120%3Fprecision%3D1
+https://json-stat.com/explorer/#/https%3A%2F%2Fec.europa.eu%2Feurostat%2Fwdds%2Frest%2Fdata%2Fv2.1%2Fjson%2Fen%2Ftesem120%3Fprecision%3D1
 
 To download the dataset from the command line using Eurostat's API, run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
 
 ```
-curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 -o eurostat.jsonstat
+curl https://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 -o eurostat.jsonstat
 ```
 
 JSON-stat keeps data and metadata completely apart because it is designed to be an efficient transport format. That probably makes it human-unfriendly. Fortunately, we can use jsonstat-conv to convert JSON-stat to other formats.
@@ -161,7 +161,7 @@ jsonstat2arrobj eurostat-subset.jsonstat eurostat-drop.json --by geo --drop sex,
 
 ### 4. Convert JSON to CSV
 
-For this task, there are many tools out there. We will be using [d3-dsv](http://npmjs.com/package/d3-dsv), which includes a **json2csv** command.
+For this task, there are many tools out there. We will be using [d3-dsv](https://npmjs.com/package/d3-dsv), which includes a **json2csv** command.
 
 ```
 npm install -g d3-dsv
@@ -190,7 +190,7 @@ json2csv < eurostat-comma.json > eurostat-semi.csv -w ";"
 All the process has required three lines and three files (_eurostat.jsonstat_, _eurostat-drop.json_, _eurostat.csv_):
 
 ```
-curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 -o eurostat.jsonstat
+curl https://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 -o eurostat.jsonstat
 
 jsonstatslice eurostat.jsonstat eurostat-subset.jsonstat --filter sex=T,age=TOTAL,unit=PC_ACT
 
@@ -216,19 +216,19 @@ jsonstat2arrobj < eurostat.jsonstat > eurostat.json --stream
 So to get a comma-delimited CSV with dot as the decimal mark in a single line:
 
 ```
-curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstatslice --filter sex=T,age=TOTAL,unit=PC_ACT --stream | jsonstat2arrobj --by geo --drop sex,age,unit --stream | json2csv > eurostat.csv
+curl https://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstatslice --filter sex=T,age=TOTAL,unit=PC_ACT --stream | jsonstat2arrobj --by geo --drop sex,age,unit --stream | json2csv > eurostat.csv
 ```
 
 Or a little shorter:
 
 ```
-curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstatslice -f sex=T,age=TOTAL,unit=PC_ACT -t | jsonstat2arrobj -b geo -d sex,age,unit -t | json2csv > eurostat.csv
+curl https://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstatslice -f sex=T,age=TOTAL,unit=PC_ACT -t | jsonstat2arrobj -b geo -d sex,age,unit -t | json2csv > eurostat.csv
 ```
 
 And to get a semicolon-delimited CSV with comma as the decimal mark:
 
 ```
-curl http://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstatslice -f sex=T,age=TOTAL,unit=PC_ACT -t | jsonstat2arrobj -b geo -d sex,age,unit -k -t | json2csv > eurostat-semi.csv -w ";"
+curl https://ec.europa.eu/eurostat/wdds/rest/data/v2.1/json/en/tesem120?precision=1 | jsonstatslice -f sex=T,age=TOTAL,unit=PC_ACT -t | jsonstat2arrobj -b geo -d sex,age,unit -k -t | json2csv > eurostat-semi.csv -w ";"
 ```
 
 # A UNECE Example
@@ -317,7 +317,7 @@ The **URL** determines the table we are retrieving the information from. The **J
 }
 ```
 
-This query can be simplified a little. The UNECE Statistical Database uses the [PC-Axis API](http://www.scb.se/Grupp/OmSCB/API/API-description.pdf). In the example, countries are selected one by one using UNECE's country code (*008*, *051*, *040*, *031*, ...), but the API supports a general syntax to select all the categories of a dimension (_"filter": "all", "values": ["*"]_):
+This query can be simplified a little. The UNECE Statistical Database uses the [PC-Axis API](https://www.scb.se/Grupp/OmSCB/API/API-description.pdf). In the example, countries are selected one by one using UNECE's country code (*008*, *051*, *040*, *031*, ...), but the API supports a general syntax to select all the categories of a dimension (_"filter": "all", "values": ["*"]_):
 
 **JSON query** (shorter version)
 ```json
@@ -376,7 +376,7 @@ This part is similar to the Eurostat one: we need to transpose by Country and dr
 jsonstat2arrobj unece.jsonstat unece-transp.json --by Country --drop Indicator
 ```
 
-Unfortunately, UNECE does not use [2-letter country codes](http://www.iso.org/iso/home/standards/country_codes/country_names_and_code_elements_txt-temp.htm). What country is *008*? The result is not as user-friendly as Eurostat's.
+Unfortunately, UNECE does not use [2-letter country codes](https://datahub.io/core/country-list/r/0.html). What country is *008*? The result is not as user-friendly as Eurostat's.
 
 Fortunately, we can use the label instead of the identifier as the name of each category of the transposed dimension with the _--bylabel_ (_-l_) option:
 
@@ -514,7 +514,7 @@ The output is shorter and the rules that must be applied later will be simpler.
 
 ### 4. Filter missing values
 
-To filter missing values we need to be able to process the JSON output, element by element in the array. One way to achieve this is translating JSON into Newline Delimited JSON ([NDJSON](http://ndjson.org/)). For this task we will be using [ndjson-cli](http://npmjs.com/package/ndjson-cli).
+To filter missing values we need to be able to process the JSON output, element by element in the array. One way to achieve this is translating JSON into Newline Delimited JSON ([NDJSON](http://ndjson.org/)). For this task we will be using [ndjson-cli](https://npmjs.com/package/ndjson-cli).
 
 ```
 npm install -g ndjson-cli
@@ -576,7 +576,7 @@ ndjson-reduce < no-ratio.ndjson > no-ratio.json
 
 ### 6. Convert JSON to CSV
 
-Like in the previous examples, for this task we will use [d3-dsv](http://npmjs.com/package/d3-dsv), which includes a **json2csv** command:
+Like in the previous examples, for this task we will use [d3-dsv](https://npmjs.com/package/d3-dsv), which includes a **json2csv** command:
 
 ```
 json2csv < no-ratio.json > no.csv
@@ -635,7 +635,7 @@ and a **time array**
 
 (Notice that the time format is not the same we have.)
 
-Producing these two arrays from previous **no-ratio.ndjson** is very simple:  
+Producing these two arrays from previous **no-ratio.ndjson** is very simple:
 
 ```
 ndjson-map "d.time.slice(0,4)+d.time.slice(5,7)" < no-ratio.ndjson | ndjson-reduce > time.json
@@ -675,7 +675,7 @@ Let's assume that we must build the population pyramid of Ireland.
 
 You'll need to find the JSON-stat dataset URL on CSO's Statbank API. Go to
 
-http://www.cso.ie/webserviceclient/DatasetListing.aspx
+https://www.cso.ie/webserviceclient/DatasetListing.aspx
 
 and then
 
@@ -685,18 +685,18 @@ People and Society
     > Population Estimates (Persons in April) by Age Group, Sex and Year
 ```
 
-[Dataset PEA01](http://www.cso.ie/webserviceclient/DatasetDetails.aspx?id=PEA01) from CSO provides a yearly time series of population by sex. It is available in the JSON-stat format at:
+[Dataset PEA01](https://www.cso.ie/webserviceclient/DatasetDetails.aspx?id=PEA01) from CSO provides a yearly time series of population by sex. It is available in the JSON-stat format at:
 
-http://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/responseinstance/PEA01
+https://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/responseinstance/PEA01
 
 You can view the contents of the dataset at
 
-http://json-stat.com/explorer/#/http%3A%2F%2Fwww.cso.ie%2FStatbankServices%2FStatbankServices.svc%2Fjsonservice%2Fresponseinstance%2FPEA01
+https://json-stat.com/explorer/#/https%3A%2F%2Fwww.cso.ie%2FStatbankServices%2FStatbankServices.svc%2Fjsonservice%2Fresponseinstance%2FPEA01
 
 To download the dataset from the command line, run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
 
 ```
-curl http://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/responseinstance/PEA01 -o ie.jsonstat
+curl https://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/responseinstance/PEA01 -o ie.jsonstat
 ```
 
 ### 2. Convert JSON-stat to a more popular JSON data structure
@@ -717,7 +717,7 @@ The only difference between the previous two lines is that in the stream interfa
 
 ### 3. Filter data
 
-To filter data we need to be able to process the JSON output, element by element in the array. As in the Norwegian example, we will be using [ndjson-cli](http://npmjs.com/package/ndjson-cli) for this.
+To filter data we need to be able to process the JSON output, element by element in the array. As in the Norwegian example, we will be using [ndjson-cli](https://npmjs.com/package/ndjson-cli) for this.
 
 First we need to convert JSON to [NDJSON](http://ndjson.org/):
 
@@ -809,7 +809,7 @@ Under 1 year,-33.9,32.3
 In a single line:
 
 ```
-curl http://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/responseinstance/PEA01 | jsonstat2arrobj -d Statistic -b Sex -l -t | ndjson-split | ndjson-filter "d.Year==='2016' && ['All ages', '15 years and over', '65 years and over', '0 - 4 years', '0 - 14 years', '15 - 24 years', '25 - 44 years', '45 - 64 years'].indexOf(d['Age Group'])<0" | ndjson-map "{Age: d['Age Group'], Sex: d.Sex, Male: -1*d.Male, Female: d.Female}" | json2csv -n > ie.csv
+curl https://www.cso.ie/StatbankServices/StatbankServices.svc/jsonservice/responseinstance/PEA01 | jsonstat2arrobj -d Statistic -b Sex -l -t | ndjson-split | ndjson-filter "d.Year==='2016' && ['All ages', '15 years and over', '65 years and over', '0 - 4 years', '0 - 14 years', '15 - 24 years', '25 - 44 years', '45 - 64 years'].indexOf(d['Age Group'])<0" | ndjson-map "{Age: d['Age Group'], Sex: d.Sex, Male: -1*d.Male, Female: d.Female}" | json2csv -n > ie.csv
 ```
 
 ### 7. Data visualization
@@ -824,7 +824,7 @@ According to the [World Happiness Report 2016 Update](http://worldhappiness.repo
 
 ![Sample spreadsheet](https://raw.githubusercontent.com/wiki/badosa/JSON-stat-conv/denmark.png)
 
-In this example we will use the tools also shown in the previous ones ([jsonstat-conv](http://npmjs.com/package/jsonstat-conv), [ndjson-cli](http://npmjs.com/package/ndjson-cli)) but we will add a new one to the formula: [ndjson-format](https://www.npmjs.com/package/ndjson-format), a module that allows you to format NDJSON using a [ES2015 template literals](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Template_literals).
+In this example we will use the tools also shown in the previous ones ([jsonstat-conv](https://npmjs.com/package/jsonstat-conv), [ndjson-cli](https://npmjs.com/package/ndjson-cli)) but we will add a new one to the formula: [ndjson-format](https://www.npmjs.com/package/ndjson-format), a module that allows you to format NDJSON using a [ES2015 template literals](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Template_literals).
 
 ```
 npm install -g jsonstat-format
@@ -892,7 +892,7 @@ The full template literal is:
 `${this["2014"] > this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"] > this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})`
 ```
 
-**ndjson-format** allows us to transform NDJSON using template literals. To be able to use **ndjson-format** first we need to convert *dk.json* into NDJSON with **ndjson-split** (included in [ndjson-cli](http://npmjs.com/package/ndjson-cli)):
+**ndjson-format** allows us to transform NDJSON using template literals. To be able to use **ndjson-format** first we need to convert *dk.json* into NDJSON with **ndjson-split** (included in [ndjson-cli](https://npmjs.com/package/ndjson-cli)):
 
 ```
 ndjson-split < dk.json | ndjson-format  > dk.txt '${this["2014"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"]>this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})'
