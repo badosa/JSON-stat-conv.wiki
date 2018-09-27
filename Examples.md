@@ -258,114 +258,16 @@ UNECE Statistical Database
 
 On table [Country Overview by Country and Time](http://w3.unece.org/PXWeb2015/pxweb/en/STAT/STAT__10-CountryOverviews__01-Figures/ZZZ_en_CoSummary_r.px/table/tableViewLayout1/) select *Unemployment rate* as Indicator, all countries for the Country dimension and all years for the Year dimension. Then build the table (*Table - Layout 1*) and select the *About table* tab.
 
-At the bottom of the page, click on *Make this table available in your application* to get the **URL** and the **JSON query** needed to connect to UNECE's API and retrieve the unemployment rate for all countries and all years.
-
-**URL**
-```
-http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px
-```
-
-**JSON query**
-```json
-{
-  "query": [
-    {
-      "code": "Indicator",
-      "selection": {
-        "filter": "item",
-        "values": [ "c0000233" ]
-      }
-    },
-    {
-      "code": "Country",
-      "selection": {
-        "filter": "item",
-        "values": [ "008", "051", "040", "031", "112", "056", "070", "100", "124", "191", "196", "203", "208", "233", "246", "250", "268", "276", "300", "348", "352", "372", "376", "380", "398", "417", "428", "440", "442", "470", "498", "499", "528", "578", "616", "620", "642", "643", "688", "703", "705", "724", "752", "756", "762", "807", "792", "795", "804", "826", "840", "860" ]
-      }
-    }
-  ],
-  "response": {
-    "format": "px"
-  }
-}
-```
-
-The **URL** determines the table we are retrieving the information from. The **JSON query** specifies what data should be retrieved and how it should be formatted. In the example above, we are selecting Indicator *c0000233* (unemployment rate) and all the available countries (*008*, *051*, *040*, *031*, ...). There is no time filter, meaning all available years will be included in the response. Finally the response format by default is *px*. We need to change it to *json-stat*:
-
-**JSON query** (long version)
-```json
-{
-  "query": [
-    {
-      "code": "Indicator",
-      "selection": {
-        "filter": "item",
-        "values": [ "c0000233" ]
-      }
-    },
-    {
-      "code": "Country",
-      "selection": {
-        "filter": "item",
-        "values": [ "008", "051", "040", "031", "112", "056", "070", "100", "124", "191", "196", "203", "208", "233", "246", "250", "268", "276", "300", "348", "352", "372", "376", "380", "398", "417", "428", "440", "442", "470", "498", "499", "528", "578", "616", "620", "642", "643", "688", "703", "705", "724", "752", "756", "762", "807", "792", "795", "804", "826", "840", "860" ]
-      }
-    }
-  ],
-  "response": {
-    "format": "json-stat"
-  }
-}
-```
-
-This query can be simplified a little. The UNECE Statistical Database uses the [PC-Axis API](https://www.scb.se/Grupp/OmSCB/API/API-description.pdf). In the example, countries are selected one by one using UNECE's country code (*008*, *051*, *040*, *031*, ...), but the API supports a general syntax to select all the categories of a dimension (_"filter": "all", "values": ["*"]_):
-
-**JSON query** (shorter version)
-```json
-{
-  "query": [
-    {
-      "code": "Indicator",
-      "selection": {
-        "filter": "item",
-        "values": [
-          "c0000233"
-        ]
-      }
-    },
-    {
-      "code": "Country",
-      "selection": {
-        "filter": "all",
-        "values": ["*"]
-     }
-    }
-  ],
-  "response": {
-    "format": "json-stat"
-  }
-}
-```
-
-To download the dataset from the command line using the long version, let's run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
+Click on **+ Save your retrieval**, and select *JSON-stat file (JSON)* in the pull-down menu and press **Finish**. You will get a URL (if it is an http URL, edit it to point to https):
 
 ```
-curl -X POST -d '{ "query": [ { "code": "Indicator", "selection": { "filter": "item", "values": [ "c0000233" ] } }, { "code": "Country", "selection": { "filter": "item", "values": [ "008", "051", "040", "031", "112", "056", "070", "100", "124", "191", "196", "203", "208", "233", "246", "250", "268", "276", "300", "348", "352", "372", "376", "380", "398", "417", "428", "440", "442", "470", "498", "499", "528", "578", "616", "620", "642", "643", "688", "703", "705", "724", "752", "756", "762", "807", "792", "795", "804", "826", "840", "860" ] } } ], "response": { "format": "json-stat" } }' http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px -o unece.jsonstat
+https://w3.unece.org/PXWeb2015/sq/73d8eaed-784e-4a56-a08f-2d71324e0198
 ```
 
-Or using the shorter version of the JSON query:
+To download the dataset from the command line, let's run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
 
 ```
-curl -X POST -d '{ "query": [ { "code": "Indicator", "selection": { "filter": "item", "values": [ "c0000233" ] } }, { "code": "Country", "selection": { "filter": "all", "values": [ "*" ] } } ], "response": { "format": "json-stat" } }' http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px -o unece.jsonstat
-```
-
-On **Windows**, quotes are treated differently: we'll need to rewrite the previous two lines as:
-
-```
-curl -X POST -d "{ \"query\": [ { \"code\": \"Indicator\", \"selection\": { \"filter\": \"item\", \"values\": [ \"c0000233\" ] } }, { \"code\": \"Country\", \"selection\": { \"filter\": \"item\", \"values\": [ \"008\", \"051\", \"040\", \"031\", \"112\", \"056\", \"070\", \"100\", \"124\", \"191\", \"196\", \"203\", \"208\", \"233\", \"246\", \"250\", \"268\", \"276\", \"300\", \"348\", \"352\", \"372\", \"376\", \"380\", \"398\", \"417\", \"428\", \"440\", \"442\", \"470\", \"498\", \"499\", \"528\", \"578\", \"616\", \"620\", \"642\", \"643\", \"688\", \"703\", \"705\", \"724\", \"752\", \"756\", \"762\", \"807\", \"792\", \"795\", \"804\", \"826\", \"840\", \"860\" ] } } ], \"response\": { \"format\": \"json-stat\" } }" http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px -o unece.jsonstat
-```
-
-```
-curl -X POST -d "{ \"query\": [ { \"code\": \"Indicator\", \"selection\": { \"filter\": \"item\", \"values\": [ \"c0000233\" ] } }, { \"code\": \"Country\", \"selection\": { \"filter\": \"all\", \"values\": [ \"*\"] } } ], \"response\": { \"format\": \"json-stat\" } }" http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px -o unece.jsonstat
+curl https://w3.unece.org/PXWeb2015/sq/73d8eaed-784e-4a56-a08f-2d71324e0198 -o unece.jsonstat
 ```
 
 ### 2. Convert JSON-stat to a more popular JSON data structure
@@ -409,25 +311,13 @@ json2csv < unece-comma.json > unece-semi.csv -w ";"
 Comma-delimited CSV with dot as the decimal mark:
 
 ```
-curl -X POST -d '{ "query": [ { "code": "Indicator", "selection": { "filter": "item", "values": [ "c0000233" ] } }, { "code": "Country", "selection": { "filter": "all", "values": [ "*" ] } } ], "response": { "format": "json-stat" } }' http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px | jsonstat2arrobj -b Country -d Indicator -l -t | json2csv > unece.csv
-```
-
-On Windows:
-
-```
-curl -X POST -d "{ \"query\": [ { \"code\": \"Indicator\", \"selection\": { \"filter\": \"item\", \"values\": [ \"c0000233\" ] } }, { \"code\": \"Country\", \"selection\": { \"filter\": \"all\", \"values\": [ \"*\"] } } ], \"response\": { \"format\": \"json-stat\" } }" http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px | jsonstat2arrobj -b Country -d Indicator -l -t | json2csv > unece.csv
+curl https://w3.unece.org/PXWeb2015/sq/73d8eaed-784e-4a56-a08f-2d71324e0198 | jsonstat2arrobj -b Country -d Indicator -l -t | json2csv > unece.csv
 ```
 
 Semicolon-delimited CSV with comma as the decimal mark:
 
 ```
-curl -X POST -d '{ "query": [ { "code": "Indicator", "selection": { "filter": "item", "values": [ "c0000233" ] } }, { "code": "Country", "selection": { "filter": "all", "values": [ "*" ] } } ], "response": { "format": "json-stat" } }' http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px | jsonstat2arrobj -b Country -d Indicator -l -k -t | json2csv > unece-semi.csv -w ";"
-```
-
-On Windows:
-
-```
-curl -X POST -d "{ \"query\": [ { \"code\": \"Indicator\", \"selection\": { \"filter\": \"item\", \"values\": [ \"c0000233\" ] } }, { \"code\": \"Country\", \"selection\": { \"filter\": \"all\", \"values\": [ \"*\"] } } ], \"response\": { \"format\": \"json-stat\" } }" http://w3.unece.org/PXWeb2015/api/v1/en/STAT/10-CountryOverviews/01-Figures/ZZZ_en_CoSummary_r.px | jsonstat2arrobj -b Country -d Indicator -l -k -t | json2csv > unece-semi.csv -w ";"
+curl https://w3.unece.org/PXWeb2015/sq/73d8eaed-784e-4a56-a08f-2d71324e0198 | jsonstat2arrobj -b Country -d Indicator -l -k -t | json2csv > unece-semi.csv -w ";"
 ```
 
 # A Norwegian Example
