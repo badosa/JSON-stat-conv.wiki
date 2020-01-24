@@ -495,11 +495,11 @@ curl http://data.ssb.no/api/v0/dataset/1054.json?lang=en | jsonstatslice -f Cont
 
 What if we wanted to build a line chart like this one
 
-https://idescat.github.io/visual/g/?id=783e8ac99d7f0a67c5a9e0c7ee0782d9
+https://visual.js.org/g/?id=783e8ac99d7f0a67c5a9e0c7ee0782d9
 
 ?
 
-This was built using the [Visual Maker](http://idescat.github.io/visual/), a tool based on [Visual](https://github.com/idescat/visual).
+This was built using the [Visual Maker](https://visual.js.org), a tool based on [Visual](https://github.com/idescat/visual).
 
 To draw a time series in a line chart, Visual expects that we provide two separate arrays: a **data array**
 
