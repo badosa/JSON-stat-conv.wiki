@@ -724,18 +724,18 @@ npm install -g jsonstat-format
 
 ### 1. Retrieve the quality of life key figures from Statistics Denmark
 
-Dataset [LIVO1](http://api.statbank.dk/v1/tableinfo/LIVO1?lang=en) available in the [Statistics Denmark API](http://www.dst.dk/en/Statistik/statistikbanken/api) has exactly the information we need. At the time of writing, this dataset contained a time series from 2008 to 2015. To simplify the analysis we will compare 2014 with 2010 (the latest year available has missing values and so do the first years). The customized JSON-stat dataset we will use is:
+Dataset [LIVO1](https://api.statbank.dk/v1/tableinfo/LIVO1?lang=en) available in the [Statistics Denmark API](https://www.dst.dk/en/Statistik/statistikbanken/api) has exactly the information we need. At the time of writing, this dataset contained a time series from 2008 to 2015. To simplify the analysis we will compare 2014 with 2010 (the latest year available has missing values and so do the first years). The customized JSON-stat dataset we will use is:
 
-http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*
+[https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*](https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*)
 
 You can view the contents of the dataset at
 
-http://jsonstat.com/explorer/#/http%3A%2F%2Fapi.statbank.dk%2Fv1%2Fdata%2FLIVO1%2FJSONSTAT%3Flang%3Den%26Tid%3D2010%252C2014%26AKTP%3D*
+[https://jsonstat.com/explorer/#/https%3A%2F%2Fapi.statbank.dk%2Fv1%2Fdata%2FLIVO1%2FJSONSTAT%3Flang%3Den%26Tid%3D2010%252C2014%26AKTP%3D*](https://jsonstat.com/explorer/#/https%3A%2F%2Fapi.statbank.dk%2Fv1%2Fdata%2FLIVO1%2FJSONSTAT%3Flang%3Den%26Tid%3D2010%252C2014%26AKTP%3D*)
 
 To download the dataset from the command line, run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
 
 ```
-curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" -o dk.jsonstat
+curl "https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" -o dk.jsonstat
 ```
 
 ### 2. Convert JSON-stat to a more popular JSON data structure
@@ -799,11 +799,11 @@ ndjson-split < dk.json | ndjson-format  > dk.txt "${this['2014']>this['2010'] ? 
 All the process in a single line:
 
 ```
-curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt '${this["2014"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"]>this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})'
+curl "https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt '${this["2014"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"]>this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})'
 ```
 
 On Windows:
 
 ```
-curl "http://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt "${this['2014']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2014']} (${this['2014']>this['2010'] ? '+' : ''}${(this['2014']-this['2010']).toFixed(1)})"
+curl "https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt "${this['2014']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2014']} (${this['2014']>this['2010'] ? '+' : ''}${(this['2014']-this['2010']).toFixed(1)})"
 ```
