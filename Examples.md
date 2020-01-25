@@ -724,23 +724,23 @@ npm install -g jsonstat-format
 
 ### 1. Retrieve the quality of life key figures from Statistics Denmark
 
-Dataset [LIVO1](https://api.statbank.dk/v1/tableinfo/LIVO1?lang=en) available in the [Statistics Denmark API](https://www.dst.dk/en/Statistik/statistikbanken/api) has exactly the information we need. At the time of writing, this dataset contained a time series from 2008 to 2015. To simplify the analysis we will compare 2014 with 2010 (the latest year available has missing values and so do the first years). The customized JSON-stat dataset we will use is:
+Dataset [LIVO1](https://api.statbank.dk/v1/tableinfo/LIVO1?lang=en) available in the [Statistics Denmark API](https://www.dst.dk/en/Statistik/statistikbanken/api) has exactly the information we need. At the time of writing, this dataset contained a time series from 2008 to 2018. To simplify the analysis we will compare 2017 with 2010 (the latest year available has missing values and so do the first years). The customized JSON-stat dataset we will use is:
 
-[https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*](https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*)
+[https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2017&AKTP=*](https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2017&AKTP=*)
 
 You can view the contents of the dataset at
 
-[https://jsonstat.com/explorer/#/https%3A%2F%2Fapi.statbank.dk%2Fv1%2Fdata%2FLIVO1%2FJSONSTAT%3Flang%3Den%26Tid%3D2010%252C2014%26AKTP%3D*](https://jsonstat.com/explorer/#/https%3A%2F%2Fapi.statbank.dk%2Fv1%2Fdata%2FLIVO1%2FJSONSTAT%3Flang%3Den%26Tid%3D2010%252C2014%26AKTP%3D*)
+[https://jsonstat.com/explorer/#/https%3A%2F%2Fapi.statbank.dk%2Fv1%2Fdata%2FLIVO1%2FJSONSTAT%3Flang%3Den%26Tid%3D2010%252C2017%26AKTP%3D*](https://jsonstat.com/explorer/#/https%3A%2F%2Fapi.statbank.dk%2Fv1%2Fdata%2FLIVO1%2FJSONSTAT%3Flang%3Den%26Tid%3D2010%252C2017%26AKTP%3D*)
 
 To download the dataset from the command line, run [cURL](https://curl.haxx.se/dlwiz/?type=bin):
 
 ```
-curl "https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" -o dk.jsonstat
+curl "https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2018&AKTP=*" -o dk.jsonstat
 ```
 
 ### 2. Convert JSON-stat to a more popular JSON data structure
 
-Because we want to compute the 2014-2010 change in the different key figures, we will transpose the data by time (*Tid*) and drop the constant dimensions (*ContentsCode*):
+Because we want to compute the 2017-2010 change in the different key figures, we will transpose the data by time (*Tid*) and drop the constant dimensions (*ContentsCode*):
 
 ```
 jsonstat2arrobj < dk.jsonstat > dk.json --by Tid --label --drop ContentsCode --stream
@@ -758,40 +758,40 @@ This is the kind of output we are looking for:
 ...
 ```
 
-The first thing we need is a symbol indicating if the key figure increased (↑) or decreased (↓) between 2010 and 2014. Using [ES2015 template literals](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Template_literals), if *this* represents an element in the array:
+The first thing we need is a symbol indicating if the key figure increased (↑) or decreased (↓) between 2010 and 2017. Using [ES2015 template literals](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Template_literals), if *this* represents an element in the array:
 
 ```js
-`${this["2014"] > this["2010"] ? "\u2191" : "\u2193"}`
+`${this["2017"] > this["2010"] ? "\u2191" : "\u2193"}`
 ```
 
-Then we need to retrieve the key figure name (*AKTP*) and its value in 2014:
+Then we need to retrieve the key figure name (*AKTP*) and its value in 2017:
 
 ```js
-`${this["AKTP"]}: ${this["2014"]}`
+`${this["AKTP"]}: ${this["2017"]}`
 ```
 
 Finally we want to include, in brackets, the change between the two years rounded off to one decimal place, adding a *+* if the difference is positive:
 
 ```js
-`(${this["2014"] > this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})`
+`(${this["2017"] > this["2010"] ? "+" : ""}${(this["2017"]-this["2010"]).toFixed(1)})`
 ```
 
 The full template literal is:
 
 ```js
-`${this["2014"] > this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"] > this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})`
+`${this["2017"] > this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2017"]} (${this["2017"] > this["2010"] ? "+" : ""}${(this["2017"]-this["2010"]).toFixed(1)})`
 ```
 
 **ndjson-format** allows us to transform NDJSON using template literals. To be able to use **ndjson-format** first we need to convert *dk.json* into NDJSON with **ndjson-split** (included in [ndjson-cli](https://npmjs.com/package/ndjson-cli)):
 
 ```
-ndjson-split < dk.json | ndjson-format  > dk.txt '${this["2014"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"]>this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})'
+ndjson-split < dk.json | ndjson-format  > dk.txt '${this["2017"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2017"]} (${this["2017"]>this["2010"] ? "+" : ""}${(this["2017"]-this["2010"]).toFixed(1)})'
 ```
 
 On **Windows**, quotes are treated differently: the previous line must be rewritten as:
 
 ```
-ndjson-split < dk.json | ndjson-format  > dk.txt "${this['2014']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2014']} (${this['2014']>this['2010'] ? '+' : ''}${(this['2014']-this['2010']).toFixed(1)})"
+ndjson-split < dk.json | ndjson-format  > dk.txt "${this['2017']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2017']} (${this['2017']>this['2010'] ? '+' : ''}${(this['2017']-this['2010']).toFixed(1)})"
 ```
 
 ### 4. Altogether now
@@ -799,11 +799,11 @@ ndjson-split < dk.json | ndjson-format  > dk.txt "${this['2014']>this['2010'] ? 
 All the process in a single line:
 
 ```
-curl "https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt '${this["2014"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2014"]} (${this["2014"]>this["2010"] ? "+" : ""}${(this["2014"]-this["2010"]).toFixed(1)})'
+curl "https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2017&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt '${this["2017"]>this["2010"] ? "\u2191" : "\u2193"} ${this["AKTP"]}: ${this["2017"]} (${this["2017"]>this["2010"] ? "+" : ""}${(this["2017"]-this["2010"]).toFixed(1)})'
 ```
 
 On Windows:
 
 ```
-curl "https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2014&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt "${this['2014']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2014']} (${this['2014']>this['2010'] ? '+' : ''}${(this['2014']-this['2010']).toFixed(1)})"
+curl "https://api.statbank.dk/v1/data/LIVO1/JSONSTAT?lang=en&Tid=2010%2C2017&AKTP=*" | jsonstat2arrobj -b Tid -l -d ContentsCode -t | ndjson-split | ndjson-format > dk.txt "${this['2017']>this['2010'] ? '\u2191' : '\u2193'} ${this['AKTP']}: ${this['2017']} (${this['2017']>this['2010'] ? '+' : ''}${(this['2017']-this['2010']).toFixed(1)})"
 ```
