@@ -1,7 +1,7 @@
 > **Wiki**
 
 
-The **JSON-stat Command Line Conversion Tools** contains command line tools for converting [JSON-stat](https://json-stat.org/) documents. It is built upon the [JSON-stat Javascript Toolkit](https://json-stat.com/).
+The **JSON-stat Command Line Conversion Tools** contain command line tools for converting [JSON-stat](https://json-stat.org/) documents. It is built upon the [JSON-stat Javascript Toolkit](https://json-stat.com/).
 
 If you are interested in all the available commands and options of the **JSON-stat Command Line Conversion Tools**, please check the [official documentation](https://www.npmjs.com/package/jsonstat-conv).
 
